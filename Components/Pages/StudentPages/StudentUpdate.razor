@@ -1,0 +1,46 @@
+﻿@page "/student/edit/{id:guid}"
+@inject NavigationManager NavigationManager
+@inject IStudentService StudentService
+<div class="container mt-4" dir="rtl" style="text-align: right;">
+    <h2 class="mb-3">Update Student</h2>
+    <EditForm Model="studentToUpdate" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input type="text" class="form-control" id="name" @bind-value="studentToUpdate.Name" required/>
+        </div>
+        <div class="mb-3">
+            <label for="classRoom" class="form-label">Class Room</label>
+            <input type="text" class="form-control" id="classRoom" @bind-value="studentToUpdate.ClassRoom" required/>
+        </div>
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" class="form-control" id="department" @bind-value="studentToUpdate.Department"required />
+        </div>
+        <div class="mb-3">
+            <label for="academicYear" class="form-label">Academic Year</label>
+            <input type="text" class="form-control" id="academicYear" @bind-value="studentToUpdate.AcademicYear" required/>
+        </div>
+        <div class="mb-3">
+            <label for="grade" class="form-label">Grade</label>
+            <input type="number" class="form-control" id="grade" @bind-value="studentToUpdate.Grade" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Student</button>
+        <button type="button" class="btn btn-secondary" @onclick="GoBack">Cancel</button>
+    </EditForm>
+</div>
+@code {
+    [Parameter]
+    public Guid id { get; set; }
+    private student studentToUpdate = new student();
+    protected override void OnInitialized()
+    {
+        studentToUpdate=StudentService.GetStudentById(id);
+    }
+    private void HandleValidSubmit()
+    {
+        StudentService.UpdateStudent(studentToUpdate);
+        NavigationManager.NavigateTo("/studentlist");
+    }
+    private void GoBack() => NavigationManager.NavigateTo("/studentlist");
+}
