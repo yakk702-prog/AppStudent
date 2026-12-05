@@ -16,7 +16,13 @@
         </div>
         <div class="mb-3">
             <label for="department" class="form-label">Department</label>
-            <input type="text" class="form-control" id="department" @bind="newStudent.Department"required />
+            <select class="form-control" id="department" @bind="newStudent.DepartmentId" required>
+                <option value="">Select a department</option>
+                @foreach (var dept in departments)
+                {
+                    <option value="@dept.Id">@dept.Name</option>
+                }
+            </select>
         </div>
         <div class="mb-3">
             <label for="academicYear" class="form-label">Academic Year</label>
@@ -33,10 +39,15 @@
 
 @code {
     private student newStudent = new student();
+    private List<Department> departments = new List<Department>();
     private void HandleValidSubmit()
     {
         StudentService.AddStudent(newStudent);
         NavigationManager.NavigateTo("/studentlist");
+    }
+    protected override void OnInitialized()
+    {
+        departments = StudentService.GetDepartmentsAsync().Result;
     }
     private void GoBack() => NavigationManager.NavigateTo("/studentlist");
 }

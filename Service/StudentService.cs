@@ -37,12 +37,12 @@ namespace AppStudent.Service
 
         public List<student> GetStudents()
         {
-            return _context.Students.AsNoTracking<student>().ToList();
+            return _context.Students.Include(s=>s.Department).AsNoTracking<student>().ToList();
         }
 
-        public List<student> GetStudentsByDepartment(string department)
+        public List<student> GetStudentsByDepartment(Guid department)
         {
-            return _context.Students.Where(s => s.Department == department).OrderByDescending(s => s.Grade).ToList();
+            return _context.Students.Include(s => s.Department).AsNoTracking().Where(s => s.DepartmentId == department).OrderByDescending(s => s.Grade).ToList();
         }
 
         public double GetTotalGrades()
@@ -52,7 +52,7 @@ namespace AppStudent.Service
 
         public List<student> TopStudent()
         {
-            return _context.Students.OrderByDescending(s => s.Grade).Take(3).ToList();
+            return _context.Students.Include(s => s.Department).AsNoTracking().OrderByDescending(s => s.Grade).Take(3).ToList();
         }
 
         public void UpdateStudent(student student)
@@ -64,6 +64,39 @@ namespace AppStudent.Service
         public student GetStudentById(Guid id)
         {
             return _context.Students.FirstOrDefault(s => s.Id == id);
+        }
+
+        public async Task<List<Department>> GetDepartmentsAsync()
+        {
+            return await _context.Departments.AsNoTracking().OrderByDescending(d => d.Name).ToListAsync();
+        }
+
+        public void AddDepartment(Department department)
+        {
+            if(department == null) { return; }
+            _context.Departments.Add(department);
+            _context.SaveChanges();
+        }
+
+        public void DeleteDepartment(Guid id)
+        {
+            var department = _context.Departments.FirstOrDefault(d => d.Id == id);
+            if (department != null)
+            {
+                _context.Departments.Remove(department);
+                _context.SaveChanges();
+            }
+        }
+
+        public void UpdateDepartment(Department department)
+        {
+            if(department == null) { return; }
+            var dpnm=_context.Departments.FirstOrDefault(d => d.Id == department.Id);
+            if (dpnm != null)
+            {
+                dpnm.Name = department.Name;
+                _context.SaveChanges();
+            }
         }
     }
 }

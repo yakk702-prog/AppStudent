@@ -24,7 +24,7 @@ namespace AppStudent
     		builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
-            string dbPath = Path.Combine(FileSystem.AppDataDirectory, "students.db");
+            string dbPath = Path.Combine(FileSystem.AppDataDirectory, "students2.db");
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlite($"Data Source={dbPath}"),
                 ServiceLifetime.Scoped);

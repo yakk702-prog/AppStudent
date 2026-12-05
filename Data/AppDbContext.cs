@@ -12,5 +12,6 @@ namespace AppStudent.Data
         {
         }
         public DbSet<student> Students { get; set; }
+        public DbSet<Department> Departments { get; set; }
     }
 }

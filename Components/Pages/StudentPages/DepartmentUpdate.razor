@@ -1,0 +1,30 @@
+﻿@page "/departmentupdate/{depId:guid}"
+@inject IStudentService StudentService
+@inject NavigationManager NavigationManager
+<div class="container mt-4" dir="rtl" style="text-align: right;">
+    <h2 class="mb-3">Update Department</h2>
+    <EditForm Model="departmentToUpdate" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label for="name" class="form-label">Department Name</label>
+            <input type="text" class="form-control" id="name" @bind-value="departmentToUpdate.Name" required/>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Department</button>
+        <button type="button" class="btn btn-secondary" @onclick="GoBack">Cancel</button>
+    </EditForm>
+</div>
+@code {
+ private Department departmentToUpdate = new Department();
+    [Parameter]
+    public Guid depId { get; set; }
+    protected override void OnInitialized()
+    {
+        departmentToUpdate = StudentService.GetDepartmentsAsync().Result.FirstOrDefault(d => d.Id == depId);
+    }
+    private void HandleValidSubmit()
+    {
+        StudentService.UpdateDepartment(departmentToUpdate);
+        NavigationManager.NavigateTo("/departmentlist");
+    }
+    private void GoBack() => NavigationManager.NavigateTo("/departmentlist");
+}
